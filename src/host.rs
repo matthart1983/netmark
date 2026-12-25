@@ -174,7 +174,7 @@ impl CpuTicks {
         let (busy, total) = cpus
             .iter()
             .fold((0, 0), |s, c| (s.0 + c.busy, s.1 + c.total));
-        (total > 0).then(|| (top, busy as f64 / total as f64))
+        (total > 0).then_some((top, busy as f64 / total as f64))
     }
 
     /// Like the first number above, but only for CPUs whose time went mostly on
