@@ -120,8 +120,10 @@ pub fn receive(
             let (meter, stop) = (&meter, &stop);
             s.spawn(move || {
                 let (mut then, mut before) = (start, 0);
-                for i in 1.. {
-                    sleep_until(start + SAMPLE * i);
+                loop {
+                    // Counted from the last reading. On a fixed schedule, a
+                    // late wake-up is followed by readings that cover no time.
+                    sleep_until(then + SAMPLE);
                     if stop.load(Relaxed) {
                         return;
                     }
@@ -235,4 +237,35 @@ pub fn send(streams: Vec<TcpStream>, phase: &Phase) -> EndReport {
             ..EndReport::default()
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_late_reading_is_not_followed_by_one_that_covers_no_time() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let mut sender = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+        let (stream, _) = listener.accept().unwrap();
+        std::thread::spawn(move || while sender.write_all(&[0; 4096]).is_ok() {});
+        let phase = Phase {
+            id: 1,
+            direction: crate::net::proto::Direction::Download,
+            streams: 1,
+            warmup_ms: 100,
+            measure_ms: 900,
+        };
+        let mut over = Vec::new();
+        let live = |s: Sample| {
+            over.push(s.over);
+            // The machine is busy once, so the second reading is late.
+            if over.len() == 1 {
+                std::thread::sleep(SAMPLE * 5 / 2);
+            }
+        };
+        receive(vec![stream], &phase, Some(live)).unwrap();
+        assert!(over.len() > 1);
+        assert!(over.iter().all(|o| *o >= SAMPLE), "{over:?}");
+    }
 }
