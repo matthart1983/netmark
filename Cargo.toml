@@ -5,8 +5,11 @@ edition = "2021"
 rust-version = "1.95"
 description = "Network speed and delay between two of your own machines, and what probably limits them."
 license = "MIT"
+repository = "https://github.com/matthart1983/netmark"
 readme = "README.md"
-publish = false
+keywords = ["network", "benchmark", "latency", "bandwidth", "tui"]
+categories = ["command-line-utilities"]
+exclude = [".github", "docs/*.gif", "docs/*.tape"]
 
 [dependencies]
 clap = { version = "4", features = ["derive", "env"] }
