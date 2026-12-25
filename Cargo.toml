@@ -1,0 +1,26 @@
+[package]
+name = "netmark"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+description = "Network speed and delay between two of your own machines, and what probably limits them."
+license = "MIT"
+readme = "README.md"
+publish = false
+
+[dependencies]
+clap = { version = "4", features = ["derive", "env"] }
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+socket2 = "0.6"
+getrandom = "0.4"
+if-addrs = "0.16"
+jiff = "1.1"
+libc = "0.2"
+ratatui = { version = "0.30.2", default-features = false, features = ["crossterm"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
