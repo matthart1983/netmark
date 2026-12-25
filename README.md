@@ -2,6 +2,22 @@
 
 How fast is the network between two of your own machines, and what limits it? Nothing is uploaded.
 
+![A test finds a 100 Mbit/s link. After the link is changed, running it again shows 10 times the speed.](docs/demo.gif)
+
+The figures are measured, on a simulated link. Most of the waiting is cut.
+
+## Install
+
+Download it for Linux or macOS from the [releases page](https://github.com/matthart1983/netmark/releases). On Linux with an Intel or AMD processor:
+
+```
+curl -LO https://github.com/matthart1983/netmark/releases/download/v0.1.0-rc.1/netmark-linux-x86_64.tar.gz
+tar xzf netmark-linux-x86_64.tar.gz
+./netmark-linux-x86_64/netmark
+```
+
+The Linux files run on any distribution. Both machines need netmark.
+
 ## Test your network
 
 Run `netmark` on both machines.
@@ -69,7 +85,7 @@ Only have one machine to hand? On Linux, `scripts/try.sh --quick` runs the real 
 cargo build --release
 ```
 
-Tested on Linux. macOS is untested, and Windows is not supported.
+Tested on Linux. On macOS the automated tests pass, but nobody has tried the full-screen view there yet. Windows is not supported.
 
 How each number is measured, and how it compares with iperf3: [docs/net.md](docs/net.md).
 
